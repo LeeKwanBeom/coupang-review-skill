@@ -301,5 +301,48 @@ class K1Verify(unittest.TestCase):
         self.assertEqual(md.count("<< 'ENDPY'"), 1)
 
 
+PH = '(텍스트 없음)'
+
+
+class K1Placeholder(unittest.TestCase):
+    """④ 검증 막음 1(2026-12-11 · 수정 1) — 수집 JS 가 본문 없을 때 넣는 자리표시 '(텍스트 없음)' 은
+    기존 본문을 덮지 않는다(완료 기준 2 '빈 본문이면 그대로'). 별점 갱신은 그대로 한다."""
+    ROWS = [
+        [A, '2026-12-01', star(2), 'P1', '메뉴', '밥이 덜 익었어요'],   # 자리표시 · 별점 같음 → 둘 다 그대로
+        [A, '2026-12-01', star(2), 'P2', '메뉴', '고기가 질겨요'],      # 자리표시 · 별점 2 → 1 → 별점만
+        [A, '2026-12-01', star(3), 'P3', '메뉴', PH],                  # 옛 칸이 자리표시 · 이번 글 생김 → 본문 갱신
+    ]
+    DATA = [store(A, True, [low('P1', 2, PH), low('P2', 1, PH), low('P3', 3, '새로 쓴 글')])]
+
+    def test_20_collector_emits_this_placeholder(self):
+        md = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn("|| '(텍스트 없음)') });", md)   # Step 2 수집 JS 가 빈 본문에 넣는 글 — 시험 입력과 같은 꼴
+
+    def test_21_placeholder_keeps_old_text(self):
+        r = Run(self, NEW, self.ROWS, self.DATA)
+        self.assertEqual(r.rc, 0, r.err)
+        rows = r.rows()
+        self.assertEqual(rows[(A, 'P1')][5], '밥이 덜 익었어요')
+        self.assertEqual(rows[(A, 'P2')][5], '고기가 질겨요')
+        self.assertEqual(rows[(A, 'P2')][2], star(1))
+        self.assertEqual(rows[(A, 'P3')][5], '새로 쓴 글')
+        self.assertEqual((r.res['star_updated'], r.res['text_updated']), (1, 1))   # P2 별점 · P3 본문
+        u = {x['key']: x for x in r.res['updated_rows']}
+        self.assertEqual(set(u), {'P2', 'P3'})
+        self.assertIsNone(u['P2']['text'])
+        self.assertEqual(u['P3']['text'], [PH, '새로 쓴 글'])
+        self.assertTrue(r.res['verified'], r.res['verify_msg'])
+
+    def test_22_placeholder_text_column_same_as_old(self):
+        rows, data = self.ROWS[:2], [store(A, True, [low('P1', 2, PH), low('P2', 1, PH)])]
+        new, old = Run(self, NEW, rows, data), Run(self, OLD, rows, data)
+        self.assertEqual((new.rc, old.rc), (0, 0), new.err + old.err)
+        self.assertEqual(new.res['text_updated'], 0)
+        sn, so = sheet(new.xlsx), sheet(old.xlsx)
+        self.assertEqual([x[5] for x in sn], [x[5] for x in so])   # 본문 칸 = 옛 스크립트
+        diffs = {(i, j) for i, (a, b) in enumerate(zip(sn, so)) for j in range(6) if a[j] != b[j]}
+        self.assertEqual({(sn[i][3], j) for i, j in diffs}, {('P2', 2)})   # 다른 칸은 P2 별점 하나
+
+
 if __name__ == '__main__':
     unittest.main()
