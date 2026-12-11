@@ -1166,3 +1166,10 @@ dry-run 은 한다" · 10 채팅 보고 끝에 토큰 폐기 안내.
 # 이전 기록
 
 (없음 — 1회차)
+
+## ⑥ 병합 (2026-12-11 · 리뷰 수집 개선 회차 · 부모 세션)
+
+- ④ 검증 막음 1(본문 갱신 자리표시) → ⑤ 수정 1 → 재검증 막음 0. impl-reviewupg-20261211 을 main 으로 ff(c2f12a7), origin push.
+- 설치본(플러그인 경로) = `git show main:SKILL.md` md5 76f2e33a… (옛 218e2e29… 사본 D:\review\backup\install-20261211\). claude.ai 재업로드용 .skill 은 D:\review-verify 에 — 올리기는 사용자.
+- 설치 경로 `/q-review-all 리허설` 1회(12/11 15:23~15:29): Unknown skill 0 · 엑셀 · backup 쓰기 0 · 관찰 rehearsal 2줄 · 3매장 ok. 콜드 동시 4 첫 실측은 다음 평소 실행(되돌릴 문턱 50001 ok:false 또는 403 한 번 → CONC 2).
+- 회차 전체 기록: D:\review\리뷰수집_개선기록.md 2026-12-11 절.
