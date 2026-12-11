@@ -13,6 +13,7 @@
 | `SKILL.md` | 설치본 사본이자 정본. 수정은 여기서 하고 `.skill` 로 패키징한다 |
 | `audit/checklist.md` | 정기 점검 절차 |
 | `audit/last-audit.md` | 회차별 점검 기록 |
+| `tests/` | 2026-12-11 시험 — K1 저장(`test_save_k1.py`) · K3 Step 1(`test_step1_k3.js`) · K2 Step 2 동시 수(`test_step2_k2.js`) · Q1 명령 이름(`test_commands_q1.py`) · `fixtures/`(main 03b6656 옛 저장·Step 2). 돌리는 법은 `audit/checklist.md` D 절 |
 
 ## 수정 흐름
 
